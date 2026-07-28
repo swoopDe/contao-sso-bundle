@@ -7,14 +7,15 @@ namespace SwoopDe\ContaoSsoBundle\Debug;
 use Contao\Model\Collection;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\StreamHandler;
-use Monolog\Level;
 use Monolog\Logger;
+use Psr\Log\LogLevel;
 use RuntimeException;
 use Stringable;
 use SwoopDe\ContaoSsoBundle\Model\SsoConfigurationModel;
 use Throwable;
 
-final class SsoDebugLogger {
+final class SsoDebugLogger
+{
     /**
      * Diese Werte werden maskiert, solange
      * "Credentials protokollieren" deaktiviert ist.
@@ -41,7 +42,10 @@ final class SsoDebugLogger {
         'session',
         'session_id',
         'sessionId',
+        'session_state',
         'php_session',
+        'auth_basic',
+        'nonce',
     ];
 
     private ?Logger $logger = null;
@@ -61,7 +65,49 @@ final class SsoDebugLogger {
         array $context = [],
     ): void {
         $this->log(
-            Level::Debug,
+            LogLevel::DEBUG,
+            $message,
+            $context,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function info(
+        string $message,
+        array $context = [],
+    ): void {
+        $this->log(
+            LogLevel::INFO,
+            $message,
+            $context,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function warning(
+        string $message,
+        array $context = [],
+    ): void {
+        $this->log(
+            LogLevel::WARNING,
+            $message,
+            $context,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function error(
+        string $message,
+        array $context = [],
+    ): void {
+        $this->log(
+            LogLevel::ERROR,
             $message,
             $context,
         );
@@ -71,7 +117,7 @@ final class SsoDebugLogger {
      * @param array<string, mixed> $context
      */
     private function log(
-        Level $level,
+        string $level,
         string $message,
         array $context,
     ): void {
@@ -95,15 +141,37 @@ final class SsoDebugLogger {
                 $message,
                 $context,
             );
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
             /*
              * Ein Fehler beim Debug-Logging darf niemals den eigentlichen
              * SSO-Login oder den Contao-Request unterbrechen.
              */
+            error_log(sprintf(
+                '[SsoDebugLogger] %s in %s:%d',
+                $exception->getMessage(),
+                $exception->getFile(),
+                $exception->getLine(),
+            ));
         }
     }
 
-    private function loadConfiguration(): ?SsoConfigurationModel {
+    /**
+     * Liefert den passenden Monolog-Level für Monolog 2 und 3.
+     *
+     * Monolog 3 verwendet das Level-Enum.
+     * Monolog 2 verwendet die numerischen Logger-Konstanten.
+     */
+    private function getMonologDebugLevel(): mixed
+    {
+        if (class_exists(\Monolog\Level::class)) {
+            return \Monolog\Level::Debug;
+        }
+
+        return Logger::DEBUG;
+    }
+
+    private function loadConfiguration(): ?SsoConfigurationModel
+    {
         $collection = SsoConfigurationModel::findAll([
             'limit' => 1,
             'order' => 'id ASC',
@@ -131,8 +199,8 @@ final class SsoDebugLogger {
     ): array {
         $sanitized = [];
 
-        foreach($context as $key => $value) {
-            $key = (string)$key;
+        foreach ($context as $key => $value) {
+            $key = (string) $key;
 
             if (
                 !$includeCredentials
@@ -152,10 +220,11 @@ final class SsoDebugLogger {
         return $sanitized;
     }
 
-    private function isSensitiveKey(string $key): bool {
+    private function isSensitiveKey(string $key): bool
+    {
         $normalizedKey = $this->normalizeKey($key);
 
-        foreach(self::SENSITIVE_KEYS as $sensitiveKey) {
+        foreach (self::SENSITIVE_KEYS as $sensitiveKey) {
             $normalizedSensitiveKey = $this->normalizeKey(
                 $sensitiveKey,
             );
@@ -174,7 +243,8 @@ final class SsoDebugLogger {
         return false;
     }
 
-    private function normalizeKey(string $key): string {
+    private function normalizeKey(string $key): string
+    {
         return strtolower(
             str_replace(
                 ['-', '_', '.', ' '],
@@ -184,7 +254,8 @@ final class SsoDebugLogger {
         );
     }
 
-    private function maskValue(mixed $value): string {
+    private function maskValue(mixed $value): string
+    {
         if (!is_string($value) || '' === $value) {
             return '[REDACTED]';
         }
@@ -218,7 +289,7 @@ final class SsoDebugLogger {
         }
 
         if ($value instanceof Stringable) {
-            return (string)$value;
+            return (string) $value;
         }
 
         if (is_object($value)) {
@@ -259,19 +330,19 @@ final class SsoDebugLogger {
         $this->ensureLogDirectoryExists($logFile);
 
         $handler = new StreamHandler(
-            stream: $logFile,
-            level: Level::Debug,
-            bubble: true,
-            filePermission: 0640,
-            useLocking: true,
+            $logFile,
+            $this->getMonologDebugLevel(),
+            true,
+            0640,
+            true,
         );
 
         $handler->setFormatter(
             new LineFormatter(
-                format: "[%datetime%] %channel%.%level_name%: %message% %context%\n",
-                dateFormat: 'Y-m-d H:i:s',
-                allowInlineLineBreaks: true,
-                ignoreEmptyContextAndExtra: true,
+                "[%datetime%] %channel%.%level_name%: %message% %context%\n",
+                'Y-m-d H:i:s',
+                true,
+                true,
             ),
         );
 
@@ -284,7 +355,10 @@ final class SsoDebugLogger {
         return $logger;
     }
 
-    private function resolveLogFile(string $configuredPath): string {
+
+
+    private function resolveLogFile(string $configuredPath): string
+    {
         $configuredPath = trim($configuredPath);
 
         if ('' === $configuredPath) {
@@ -302,7 +376,8 @@ final class SsoDebugLogger {
         );
     }
 
-    private function isAbsolutePath(string $path): bool {
+    private function isAbsolutePath(string $path): bool
+    {
         if ('' === $path) {
             return false;
         }
@@ -317,7 +392,8 @@ final class SsoDebugLogger {
             );
     }
 
-    private function ensureLogDirectoryExists(string $logFile): void {
+    private function ensureLogDirectoryExists(string $logFile): void
+    {
         $directory = dirname($logFile);
 
         if (is_dir($directory)) {
@@ -340,47 +416,5 @@ final class SsoDebugLogger {
                 $directory,
             ));
         }
-    }
-
-    /**
-     * @param array<string, mixed> $context
-     */
-    public function info(
-        string $message,
-        array $context = [],
-    ): void {
-        $this->log(
-            Level::Info,
-            $message,
-            $context,
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $context
-     */
-    public function warning(
-        string $message,
-        array $context = [],
-    ): void {
-        $this->log(
-            Level::Warning,
-            $message,
-            $context,
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $context
-     */
-    public function error(
-        string $message,
-        array $context = [],
-    ): void {
-        $this->log(
-            Level::Error,
-            $message,
-            $context,
-        );
     }
 }

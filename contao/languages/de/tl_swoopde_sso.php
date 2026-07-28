@@ -21,7 +21,7 @@ $GLOBALS['TL_LANG']['tl_swoopde_sso']['enabled'] = [
 
 $GLOBALS['TL_LANG']['tl_swoopde_sso']['issuer'] = [
     'Issuer',
-    'Vollständige Issuer-URL, z. B. https://login.swoop.de/realms/swoop.',
+    'Vollständige Issuer-URL, z. B. https://DEINE-DOMAIN/realms/DEIN-REALM. (Diese muss zuvor angelegt worden sein.)',
 ];
 
 $GLOBALS['TL_LANG']['tl_swoopde_sso']['clientId'] = [

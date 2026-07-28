@@ -69,18 +69,28 @@ final class BackendLoginRedirectSubscriber implements EventSubscriberInterface {
         }
 
         /*
-         * Lokalen Login erlauben.
-         *
-         * Beispiel:
-         * /admin/login?local=1
+         * Nach einem bewussten Logout niemals sofort wieder
+         * zum OIDC-Provider weiterleiten.
          */
-        if (
-            $request->query->has(
-                $configuration->localLoginParameter,
-            )
-        ) {
+        if ($request->query->getBoolean('logout')) {
             return;
         }
+
+        $localLoginParameter =
+            '' !== trim($configuration->localLoginParameter)
+                ? trim($configuration->localLoginParameter)
+                : 'local';
+
+        /*
+        * Lokalen Login erlauben.
+        *
+        * Beispiel:
+        * /admin/login?local=1
+        */
+        if ($request->query->getBoolean($localLoginParameter)) {
+            return;
+        }
+
 
         /*
          * Redirect-Ziel bestimmen.
@@ -97,20 +107,10 @@ final class BackendLoginRedirectSubscriber implements EventSubscriberInterface {
          * Niemals auf die Loginseite zurückleiten,
          * sonst entstehen Redirect-Schleifen.
          */
-        $backendLogin = $this->router->generate(
-            'contao_backend_login',
-        );
+        $backendLogin = $this->router->generate('contao_backend_login',);
 
-        if (
-            $target === $backendLogin
-            || str_starts_with(
-                $target,
-                $backendLogin . '?',
-            )
-        ) {
-            $target = $this->router->generate(
-                'contao_backend',
-            );
+        if ($target === $backendLogin || str_starts_with($target, $backendLogin . '?',)) {
+            $target = $this->router->generate('contao_backend',);
         }
 
         $event->setResponse(

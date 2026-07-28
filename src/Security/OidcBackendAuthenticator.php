@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace SwoopDe\ContaoSsoBundle\Security;
 
+use Contao\CoreBundle\Framework\ContaoFramework;
 use SwoopDe\ContaoSsoBundle\Exception\SsoAuthenticationException;
+use SwoopDe\ContaoSsoBundle\Model\SsoConfigurationModel;
 use SwoopDe\ContaoSsoBundle\Oidc\OidcClient;
 use SwoopDe\ContaoSsoBundle\Provider\SsoConfigurationProvider;
 use SwoopDe\ContaoSsoBundle\User\BackendUserProvisioner;
@@ -29,6 +31,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
         '_swoop_de_contao_sso_target_path';
 
     public function __construct(
+        private readonly ContaoFramework $framework,
         private readonly OidcClient $oidcClient,
         private readonly LoginStateManager $stateManager,
         private readonly BackendUserProvisioner $provisioner,
@@ -40,8 +43,14 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
     }
 
     public function supports(Request $request): ?bool {
-        return 'swoop_de_contao_sso_callback'
-            === $request->attributes->get('_route');
+        $configuration = $this->getConfiguration();
+
+        if (null === $configuration || !$configuration->enabled) {
+            return false;
+        }
+
+        return $request->attributes->get('_route')
+            === 'swoop_de_contao_sso_callback';
     }
 
     public function authenticate(Request $request): SelfValidatingPassport {
@@ -86,6 +95,16 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
             $code,
             $redirectUri,
             (string)$loginState['code_verifier'],
+        );
+
+        $request->getSession()->set(
+            self::ID_TOKEN_SECURITY_ATTRIBUTE,
+            $tokens->idToken,
+        );
+
+        $request->attributes->set(
+            self::ID_TOKEN_SECURITY_ATTRIBUTE,
+            $tokens->idToken,
         );
 
         $this->logger->debug('TokenSet', [
@@ -194,10 +213,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
             ->getSession()
             ->remove(self::TARGET_PATH_SESSION_KEY);
 
-        if (
-            !is_string($target)
-            || !$this->isValidBackendTarget($target)
-        ) {
+        if (!is_string($target) || !$this->isValidBackendTarget($target)) {
             $target = $this->router->generate(
                 'contao_backend',
             );
@@ -233,5 +249,25 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
         );
 
         return new RedirectResponse($loginUrl);
+    }
+
+    private function getConfiguration(): ?SsoConfigurationModel
+    {
+        $this->framework->initialize();
+
+        $collection = SsoConfigurationModel::findAll([
+            'limit' => 1,
+            'order' => 'id ASC',
+        ]);
+
+        if (!$collection instanceof \Contao\Model\Collection) {
+            return null;
+        }
+
+        $configuration = $collection->current();
+
+        return $configuration instanceof SsoConfigurationModel
+            ? $configuration
+            : null;
     }
 }

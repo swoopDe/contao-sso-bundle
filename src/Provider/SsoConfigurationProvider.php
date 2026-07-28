@@ -4,53 +4,36 @@ declare(strict_types=1);
 
 namespace SwoopDe\ContaoSsoBundle\Provider;
 
-use Psr\Cache\CacheItemPoolInterface;
 use SwoopDe\ContaoSsoBundle\Data\SsoConfiguration;
 use SwoopDe\ContaoSsoBundle\Repository\SsoConfigurationRepository;
 
-final class SsoConfigurationProvider {
-    private const CACHE_KEY =
-        'swoop_de_contao_sso.configuration';
-
+final class SsoConfigurationProvider
+{
     public function __construct(
         private readonly SsoConfigurationRepository $repository,
-        private readonly CacheItemPoolInterface $cache,
     ) {
     }
 
-    public function requireEnabled(): SsoConfiguration {
+    public function requireEnabled(): SsoConfiguration
+    {
         $configuration = $this->get();
         $configuration->assertUsable();
 
         return $configuration;
     }
 
-    public function get(): SsoConfiguration {
-        $item = $this->cache->getItem(
-            self::CACHE_KEY,
-        );
-
-        if ($item->isHit()) {
-            $configuration = $item->get();
-
-            if ($configuration instanceof SsoConfiguration) {
-                return $configuration;
-            }
-        }
-
-        $configuration = $this->repository->find();
-
-        $item->set($configuration);
-        $item->expiresAfter(300);
-
-        $this->cache->save($item);
-
-        return $configuration;
+    public function get(): SsoConfiguration
+    {
+        return $this->repository->find();
     }
 
-    public function clearCache(): void {
-        $this->cache->deleteItem(
-            self::CACHE_KEY,
-        );
+    /**
+     * Bleibt aus Kompatibilitätsgründen bestehen.
+     *
+     * Da die Konfiguration nicht mehr gecacht wird,
+     * muss hier nichts mehr gelöscht werden.
+     */
+    public function clearCache(): void
+    {
     }
 }

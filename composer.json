@@ -20,7 +20,6 @@
     "contao/core-bundle": "^5.3",
     "contao/manager-plugin": "^2.13",
     "firebase/php-jwt": "^6.11 || ^7.0",
-    "psr/log": "^1.1 || ^2.0 || ^3.0",
     "symfony/cache-contracts": "^3.5",
     "symfony/config": "^6.4 || ^7.0",
     "symfony/dependency-injection": "^6.4 || ^7.0",
@@ -31,7 +30,9 @@
     "symfony/routing": "^6.4 || ^7.0",
     "symfony/security-bundle": "^6.4 || ^7.0",
     "symfony/security-core": "^6.4 || ^7.0",
-    "symfony/security-http": "^6.4 || ^7.0"
+    "symfony/security-http": "^6.4 || ^7.0",
+    "monolog/monolog": "^2.9 || ^3.0",
+    "psr/log": "^2.0 || ^3.0"
   },
   "require-dev": {
     "phpstan/phpstan": "^2.1",

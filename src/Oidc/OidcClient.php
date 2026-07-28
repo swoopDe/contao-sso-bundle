@@ -427,22 +427,27 @@ final class OidcClient {
         );
     }
 
-    public function logoutUrl(
-        ?string $idToken,
-        string $postLogoutRedirectUri,
-    ): string {
-        /*
-         * Beim Logout nicht assertUsable() verwenden.
-         *
-         * So kann eine vorhandene Anmeldung noch beendet werden, falls SSO
-         * im Backend zwischenzeitlich deaktiviert wurde.
-         */
+    public function logoutUrl(?string $idToken, string $postLogoutRedirectUri): string {
+    /*
+     * Beim Logout nicht requireEnabled() verwenden.
+     *
+     * So kann eine bestehende Keycloak-Sitzung noch beendet werden,
+     * wenn SSO im Backend zwischenzeitlich deaktiviert wurde.
+     */
         $settings = $this->configurationProvider->get();
 
-        if (
-            '' === $settings->issuer
-            || '' === $settings->clientId
-        ) {
+        $this->logger->debug('OIDC logout URL requested', [
+            'issuer' => $settings->issuer,
+            'client_id' => $settings->clientId,
+            'has_id_token' => null !== $idToken && '' !== trim($idToken),
+            'post_logout_redirect_uri' => $postLogoutRedirectUri,
+        ]);
+
+        if ('' === trim($settings->issuer) || '' === trim($settings->clientId)) {
+            $this->logger->debug(
+                'OIDC logout skipped because issuer or client ID is missing.',
+            );
+
             return $postLogoutRedirectUri;
         }
 
@@ -452,10 +457,11 @@ final class OidcClient {
 
         $endpoint = $configuration->endSessionEndpoint;
 
-        if (
-            null === $endpoint
-            || '' === $endpoint
-        ) {
+        if (null === $endpoint || '' === trim($endpoint)) {
+            $this->logger->debug(
+                'OIDC logout skipped because no end_session_endpoint exists.',
+            );
+
             return $postLogoutRedirectUri;
         }
 
@@ -466,12 +472,12 @@ final class OidcClient {
 
         if (
             null !== $idToken
-            && '' !== $idToken
+            && '' !== trim($idToken)
         ) {
             $query['id_token_hint'] = $idToken;
         }
 
-        return $endpoint
+        $url = $endpoint
             . '?'
             . http_build_query(
                 $query,
@@ -479,5 +485,13 @@ final class OidcClient {
                 '&',
                 PHP_QUERY_RFC3986,
             );
+
+        $this->logger->debug('OIDC logout URL generated', [
+            'endpoint' => $endpoint,
+            'has_id_token_hint' => isset($query['id_token_hint']),
+            'post_logout_redirect_uri' => $postLogoutRedirectUri,
+        ]);
+
+        return $url;
     }
 }

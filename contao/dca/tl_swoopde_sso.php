@@ -84,14 +84,14 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
             autoRedirect,
             localLoginParameter;
 
-        {provisioning_legend},
+        {provisioning_legend:hide},
             autoCreateUsers,
             linkByEmail,
             linkByUsername,
             updateProfile,
             defaultGroups;
 
-        {claims_legend},
+        {claims_legend:hide},
             claimSubject,
             claimUsername,
             claimEmail,
@@ -348,7 +348,7 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
 
             'sql' => [
                 'type' => Types::BOOLEAN,
-                'default' => true,
+                'default' => false,
             ],
         ],
 
@@ -363,7 +363,7 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
 
             'sql' => [
                 'type' => Types::BOOLEAN,
-                'default' => false,
+                'default' => true,
             ],
         ],
 
