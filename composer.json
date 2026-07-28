@@ -1,6 +1,6 @@
 {
   "name": "swoopde/contao-sso-bundle",
-  "description": "Generic OpenID Connect single sign-on for the Contao 5.7 backend.",
+  "description": "Generic OpenID Connect single sign-on for the Contao 5.3 - 5.7 backend.",
   "type": "contao-bundle",
   "license": "LGPL-3.0-or-later",
   "keywords": [
@@ -65,7 +65,8 @@
     "sort-packages": true,
     "allow-plugins": {
       "contao-components/installer": true,
-      "php-http/discovery": true
+      "php-http/discovery": true,
+      "contao/manager-plugin": true
     }
   },
   "minimum-stability": "stable",
