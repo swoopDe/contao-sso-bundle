@@ -1,51 +1,75 @@
+
+<p align="center">
+    <picture>
+      <img src="_docs/logo/swoop.svg" width="300" alt="Contao Cookiebar"/>
+    </picture>
+</p>
+
 # swoopde/contao-sso-bundle
 
-Generic OpenID Connect SSO for the Contao 5.3+ backend. Testet under 5.3 and 5.7
+🇬🇧 English | [🇩🇪 Deutsch](../../../../../../home/as/Downloads/README.de.md)
 
-The identity provider authenticates the person. Contao remains authoritative for backend permissions, groups, page
-mounts, file mounts and administrator status.
+## Generic OpenID Connect SSO for Contao
+
+The **Contao SSO Bundle** integrates standards-compliant **OpenID Connect (OIDC)** providers into the Contao backend.
+
+The bundle authenticates users against an external Identity Provider (IdP) while **Contao remains the single source of truth for permissions**.
+
+Supported and tested with **Contao 5.3 and 5.7**.
 
 ## Features
 
 - OpenID Connect Authorization Code Flow with PKCE
-- Discovery and JWKS validation
-- Backend users only (`tl_user`)
-- Finds users by stable OIDC `sub`, then optionally by email or username
-- Optional just-in-time creation of missing backend users
-- Existing permissions and administrator status are never synchronized or overwritten
-- Local emergency login through `/contao/login?local=1`
-- OIDC single logout when supported by the provider
-- Compatible with Keycloak and other standards-compliant OIDC providers
+- OpenID Discovery (`/.well-known/openid-configuration`)
+- JWKS signature validation
+- Backend authentication only (`tl_user`)
+- Automatic backend user provisioning
+- Optional linking by OIDC Subject, email or username
+- Configurable claim mapping
+- Configurable default backend groups
+- RP-Initiated Logout
+- Local emergency login
+- Debug logging with optional credential masking
+- Compatible with Keycloak and every standards-compliant OIDC provider
+
+## Security Concept
+
+Authentication is delegated to the Identity Provider.
+
+Authorization always remains inside Contao.
+
+The bundle **never** changes:
+
+- Administrator flag
+- Backend groups
+- Page mounts
+- File mounts
+- Themes
+- Allowed modules
+- Field permissions
+
+This prevents accidental privilege escalation.
 
 ## Installation
 
 ```bash
 composer require swoopde/contao-sso-bundle:^1.0
-#or
-composer require swoopde/contao-sso-bundle:dev-main
+
 php vendor/bin/contao-console contao:migrate
 php vendor/bin/contao-console cache:clear
 ```
 
-
-For a local path repository during development:
+## Development Installation
 
 ```json
 {
-  "repositories": [
-    {
-      "type": "path",
-      "url": "/var/www/bundles/contao-sso-bundle",
-      "options": {"symlink": true}
-    }
-  ],
-  "require": {
-    "swoopde/contao-sso-bundle": "dev-main"
-  }
+  "repositories": [{
+    "type":"path",
+    "url":"../contao-sso-bundle",
+    "options":{"symlink":true}
+  }]
 }
 ```
-
-Then run:
 
 ```bash
 composer require swoopde/contao-sso-bundle:dev-main -W
@@ -53,97 +77,98 @@ composer require swoopde/contao-sso-bundle:dev-main -W
 
 ## Configuration
 
-The registered Symfony configuration namespace is **`swoop_de_contao_sso`**.
+Configure the bundle in the Contao backend.
 
+Typical settings:
 
+- Issuer
+- Client ID
+- Client Secret
+- Scopes
+- Claim Mapping
+- Auto Create Users
+- Link by Email
+- Link by Username
+- Default Groups
+- Debug Logging
 
-The issuer is the complete realm URL, not only `https://login.swoop.de`.
+## Keycloak
 
-## Keycloak client
+Create a Confidential OpenID Connect Client.
 
-Create an OpenID Connect confidential client.
+Enable:
 
-- Client authentication: enabled
-- Standard flow: enabled
-- Implicit flow: disabled
-- Direct access grants: disabled
+- Standard Flow
+- Client Authentication
 
-Valid redirect URI:
-
-```text
-https://YOUR-CONTAO-DOMAIN/contao/sso/callback
-```
-
-Valid post logout redirect URI:
-
-```text
-https://YOUR-CONTAO-DOMAIN/contao/login
-```
-
-## User provisioning
-
-At login the bundle searches in this order:
-
-1. `tl_user.oidcSubject`
-2. email, when `link_by_email` is enabled
-3. username, when `link_by_username` is enabled
-4. create a non-admin user, when `auto_create_users` is enabled
-
-A newly created user is never an administrator. Make the user an administrator in Contao after the first login. The
-bundle never modifies the following data on existing users:
-
-- `admin`
-- `groups`
-- `inherit`
-- page mounts
-- file mounts
-- allowed modules
-- themes
-- field permissions
-
-## Login and logout
-
-Normal backend login:
+Redirect URI:
 
 ```text
-/contao/login
+https://example.com/contao/sso/callback
 ```
 
-Local emergency login:
+Post Logout Redirect URI:
+
+```text
+https://example.com/contao/login
+```
+
+## User Lookup
+
+The bundle searches users in the following order:
+
+1. OIDC Subject
+2. Email (optional)
+3. Username (optional)
+4. Create new backend user (optional)
+
+## Logging
+
+Optional debug logging includes:
+
+- Discovery
+- Login
+- Callback
+- Logout
+- Token validation
+- Claim mapping
+- User lookup
+- User creation
+- Errors
+
+Sensitive values are masked unless credential logging is enabled.
+
+## Emergency Login
+
+Local backend login remains available:
 
 ```text
 /contao/login?local=1
 ```
 
-Explicit SSO login:
+## Compatibility
 
-```text
-/contao/sso/login
-```
+- Keycloak
+- Authentik
+- Microsoft Entra ID
+- Okta
+- Auth0
+- Any standards-compliant OIDC provider
 
-SSO logout:
+## Roadmap
 
-```text
-/contao/sso/logout
-```
+- Frontend authentication
+- Multiple providers
+- Event hooks
+- Role mapping
 
-## Security notes
 
-- Keep at least one tested local administrator account.
-- Protect the emergency login at the reverse proxy when appropriate.
-- Do not automatically grant administrator rights based on remote claims.
-- Use HTTPS for Contao and the identity provider.
-- Store the client secret only in environment variables or a secret manager.
+---
+### 📝 License
+MIT License — (c) Andreas Schreck / swoop.de
 
-## Development
+---
+### 🧡 Credits
+Developed with love for the Contao community.
+Tested with Contao 5.3 LTS and 5.7.
 
-```bash
-composer install
-composer test
-composer analyse
-composer cs
-```
-
-## License
-
-LGPL-3.0-or-later.
