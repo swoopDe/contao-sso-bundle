@@ -4,5 +4,9 @@ parameters:
     - src
   tmpDir: .phpstan-cache
   excludePaths:
-          analyse:
-              - vendor
+      analyse:
+          - vendor
+  universalObjectCratesClasses:
+          - Contao\UserModel
+
+  treatPhpDocTypesAsCertain: true
