@@ -59,12 +59,12 @@
   },
   "scripts": {
     "test": "phpunit --colors=always",
-    "phpstan": "phpstan analyse --memory-limit=1G",
+    "analyse": "phpstan analyse --memory-limit=1G",
     "cs": "php-cs-fixer fix --dry-run --diff --verbose",
     "cs-fix": "php-cs-fixer fix --diff --verbose",
     "qa": [
       "@cs",
-      "@phpstan",
+      "@analyse",
       "@test"
     ]
   },
