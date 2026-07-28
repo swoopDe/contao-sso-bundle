@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SwoopDe\ContaoSsoBundle\Logging;
+namespace SwoopDe\ContaoSsoBundle\Debug;
 
 use Contao\Model\Collection;
 use Monolog\Formatter\LineFormatter;

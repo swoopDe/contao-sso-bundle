@@ -9,7 +9,7 @@ use Contao\UserModel;
 use SwoopDe\ContaoSsoBundle\Exception\SsoAuthenticationException;
 use SwoopDe\ContaoSsoBundle\Oidc\OidcUser;
 use SwoopDe\ContaoSsoBundle\Provider\SsoConfigurationProvider;
-use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
+use SwoopDe\ContaoSsoBundle\Debug\SsoDebugLogger;
 
 final class BackendUserProvisioner {
     public function __construct(

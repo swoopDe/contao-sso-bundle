@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
-use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
+use SwoopDe\ContaoSsoBundle\Debug\SsoDebugLogger;
 use Throwable;
 
 final class OidcBackendAuthenticator extends AbstractAuthenticator {

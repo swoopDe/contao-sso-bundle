@@ -13,7 +13,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Throwable;
-use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
+use SwoopDe\ContaoSsoBundle\Debug\SsoDebugLogger;
 
 final class OidcClient {
     public function __construct(

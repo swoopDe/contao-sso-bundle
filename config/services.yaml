@@ -51,10 +51,9 @@ services:
       $clockSkew: 60
       $cache: '@cache.app'
 
-
   SwoopDe\ContaoSsoBundle\Security\SsoRouteRequestMatcher:
     public: true
 
-  SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger:
+  SwoopDe\ContaoSsoBundle\Debug\SsoDebugLogger:
     arguments:
       $projectDir: '%kernel.project_dir%'
