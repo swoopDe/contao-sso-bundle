@@ -17,6 +17,7 @@ use Throwable;
 final class SsoDebugLogger
 {
     /**
+     * todo: auslagern ins BE
      * Diese Werte werden maskiert, solange
      * "Credentials protokollieren" deaktiviert ist.
      *
