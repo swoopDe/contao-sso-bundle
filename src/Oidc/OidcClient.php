@@ -20,8 +20,8 @@ final class OidcClient {
         private readonly HttpClientInterface $httpClient,
         private readonly CacheInterface $cache,
         private readonly SsoConfigurationProvider $configurationProvider,
-        private readonly int $clockSkew = 60,
         private readonly SsoDebugLogger $logger,
+        private readonly int $clockSkew = 60,
     ) {
     }
 

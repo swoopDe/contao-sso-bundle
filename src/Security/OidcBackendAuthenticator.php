@@ -22,6 +22,9 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use SwoopDe\ContaoSsoBundle\Debug\SsoDebugLogger;
 use Throwable;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Contao\Model\Collection;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class OidcBackendAuthenticator extends AbstractAuthenticator {
     private const ID_TOKEN_SECURITY_ATTRIBUTE =
@@ -30,6 +33,9 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
     private const TARGET_PATH_SESSION_KEY =
         '_swoop_de_contao_sso_target_path';
 
+    /**
+     * @param UserProviderInterface<UserInterface> $backendUserProvider
+     */
     public function __construct(
         private readonly ContaoFramework $framework,
         private readonly OidcClient $oidcClient,
@@ -42,7 +48,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
     ) {
     }
 
-    public function supports(Request $request): ?bool {
+    public function supports(Request $request): bool {
         $configuration = $this->getConfiguration();
 
         if (null === $configuration || !$configuration->enabled) {
@@ -197,7 +203,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
         Request $request,
         TokenInterface $token,
         string $firewallName,
-    ): ?Response {
+    ): Response {
         $idToken = $request->attributes->get(
             self::ID_TOKEN_SECURITY_ATTRIBUTE,
         );
@@ -225,14 +231,17 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
     public function onAuthenticationFailure(
         Request $request,
         AuthenticationException $exception,
-    ): ?Response {
-        $request
+    ): Response {
+        $flashBag = $request
             ->getSession()
-            ->getFlashBag()
-            ->add(
+            ->getBag('flashes');
+
+        if ($flashBag instanceof FlashBagInterface) {
+            $flashBag->add(
                 'error',
                 $exception->getMessageKey(),
             );
+        }
 
         $configuration = $this->configurationProvider->get();
 
@@ -260,14 +269,10 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator {
             'order' => 'id ASC',
         ]);
 
-        if (!$collection instanceof \Contao\Model\Collection) {
+        if (!$collection instanceof Collection) {
             return null;
         }
 
-        $configuration = $collection->current();
-
-        return $configuration instanceof SsoConfigurationModel
-            ? $configuration
-            : null;
+        return $collection->current();
     }
 }

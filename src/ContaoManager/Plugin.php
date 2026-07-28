@@ -17,6 +17,8 @@ use Symfony\Component\Config\Loader\LoaderResolverInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouteCollection;
 use SwoopDe\ContaoSsoBundle\Security\SsoRouteRequestMatcher;
+use Symfony\Component\Config\Loader\LoaderInterface;
+
 
 final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, RoutingPluginInterface {
     public function getBundles(ParserInterface $parser): array {
@@ -78,8 +80,17 @@ final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, R
         KernelInterface $kernel,
     ): ?RouteCollection {
         $file = __DIR__ . '/../../config/routes.yaml';
+
         $loader = $resolver->resolve($file);
 
-        return null === $loader ? null : $loader->load($file);
+        if (!$loader instanceof LoaderInterface) {
+            return null;
+        }
+
+        $routes = $loader->load($file);
+
+        return $routes instanceof RouteCollection
+            ? $routes
+            : null;
     }
 }

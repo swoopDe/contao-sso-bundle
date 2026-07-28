@@ -130,17 +130,22 @@ final class BackendUserProvisioner {
                 'candidate' => null !== $candidate,
             ]);
 
-            $this->logger->debug('Vor assertUserCanBeLinked', [
-                'candidate_id' => $candidate->id,
-                'candidate_username' => $candidate->username,
-                'stored_oidc_issuer' => $candidate->oidcIssuer,
-                'stored_oidc_client_id' => $candidate->oidcClientId,
-                'stored_oidc_subject' => $candidate->oidcSubject,
-                'incoming_issuer' => $issuer,
-                'incoming_client_id' => $clientId,
-                'incoming_subject' => $subject,
+            $this->logger->debug('Nach Username-Suche', [
+                'candidate' => null !== $candidate,
             ]);
+
             if (null !== $candidate) {
+                $this->logger->debug('Vor assertUserCanBeLinked', [
+                    'candidate_id' => $candidate->id,
+                    'candidate_username' => $candidate->username,
+                    'stored_oidc_issuer' => (string) ($candidate->oidcIssuer ?? ''),
+                    'stored_oidc_client_id' => (string) ($candidate->oidcClientId ?? ''),
+                    'stored_oidc_subject' => (string) ($candidate->oidcSubject ?? ''),
+                    'incoming_issuer' => $issuer,
+                    'incoming_client_id' => $clientId,
+                    'incoming_subject' => $subject,
+                ]);
+
                 $this->assertUserCanBeLinked(
                     $candidate,
                     $issuer,
@@ -148,7 +153,6 @@ final class BackendUserProvisioner {
                     $subject,
                 );
                 $this->logger->debug('Nach assertUserCanBeLinked');
-
                 $user = $candidate;
             }
         }
@@ -214,9 +218,7 @@ final class BackendUserProvisioner {
         $user->oidcSubject = $subject;
         $user->oidcLastLogin = time();
         $user->tstamp = time();
-
         $user->save();
-
         return $user;
     }
 
@@ -227,15 +229,15 @@ final class BackendUserProvisioner {
         string $subject,
     ): void {
         $storedIssuer = trim(
-            (string)($user->oidcIssuer ?? ''),
+            (string) ($user->oidcIssuer ?? ''),
         );
 
         $storedClientId = trim(
-            (string)($user->oidcClientId ?? ''),
+            (string) ($user->oidcClientId ?? ''),
         );
 
         $storedSubject = trim(
-            (string)($user->oidcSubject ?? ''),
+            (string) ($user->oidcSubject ?? ''),
         );
 
         /*
@@ -356,16 +358,16 @@ final class BackendUserProvisioner {
         $user->language = 'de';
         $user->backendTheme = 'flexible';
 
-        $user->showHelp = '1';
-        $user->thumbnails = '1';
-        $user->useRTE = '1';
-        $user->useCE = '1';
+        $user->showHelp = true;
+        $user->thumbnails = true;
+        $user->useRTE = true;
+        $user->useCE = true;
 
         /*
          * Automatisch angelegte Benutzer erhalten niemals Administratorrechte.
          */
-        $user->admin = '';
-        $user->disable = '';
+        $user->admin = false;
+        $user->disable = false;
         $user->inherit = 'group';
 
         $groups = array_values(

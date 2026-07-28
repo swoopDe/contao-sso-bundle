@@ -112,7 +112,7 @@ final class SsoConfigurationCallbacks {
      * Ermittelt den neuen Checkbox-Wert aus dem aktuellen POST-Request.
      */
     private function isSsoEnabled(): bool {
-        return '1' === (string)Input::post('enabled');
+        return '1' === Input::post('enabled');
     }
 
     /**
@@ -225,7 +225,6 @@ final class SsoConfigurationCallbacks {
     ): ?int {
         if (
             null !== $dataContainer
-            && null !== $dataContainer->id
             && is_numeric($dataContainer->id)
         ) {
             return (int)$dataContainer->id;

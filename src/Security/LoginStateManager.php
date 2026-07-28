@@ -93,6 +93,9 @@ final class LoginStateManager {
         return $targetPath;
     }
 
+    /**
+     * @param int<1, max> $bytes
+     */
     private function random(int $bytes): string {
         return rtrim(
             strtr(

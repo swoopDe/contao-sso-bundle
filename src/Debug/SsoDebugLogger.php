@@ -115,6 +115,7 @@ final class SsoDebugLogger
     }
 
     /**
+     * @param 'debug'|'info'|'notice'|'warning'|'error'|'critical'|'alert'|'emergency' $level
      * @param array<string, mixed> $context
      */
     private function log(
@@ -138,7 +139,7 @@ final class SsoDebugLogger
             );
 
             $this->getLogger($configuration)->log(
-                $level,
+                Logger::toMonologLevel($level),
                 $message,
                 $context,
             );
@@ -182,11 +183,7 @@ final class SsoDebugLogger
             return null;
         }
 
-        $configuration = $collection->current();
-
-        return $configuration instanceof SsoConfigurationModel
-            ? $configuration
-            : null;
+        return $collection->current();
     }
 
     /**

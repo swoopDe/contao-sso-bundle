@@ -3,3 +3,6 @@ parameters:
   paths:
     - src
   tmpDir: .phpstan-cache
+  excludePaths:
+          analyse:
+              - vendor
