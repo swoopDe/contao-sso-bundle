@@ -1,0 +1,6 @@
+<?php declare(strict_types=1);
+$GLOBALS['TL_DCA']['tl_user']['fields']['oidcIssuer'] = ['label' => ['OIDC Issuer', 'OIDC-Provider, über den der Benutzer angemeldet wird.'], 'inputType' => 'text', 'eval' => ['maxlength' => 255, 'tl_class' => 'w50',], 'sql' => ['type' => 'string', 'length' => 255, 'notnull' => false,],];
+$GLOBALS['TL_DCA']['tl_user']['fields']['oidcClientId'] = ['label' => ['OIDC Client-ID', 'OIDC-Client, über den der Benutzer angemeldet wird.'], 'inputType' => 'text', 'eval' => ['maxlength' => 191, 'tl_class' => 'w50',], 'sql' => ['type' => 'string', 'length' => 191, 'notnull' => false,],];
+$GLOBALS['TL_DCA']['tl_user']['fields']['oidcSubject'] = ['label' => ['OIDC Subject', 'Eindeutige Benutzer-ID aus dem sub-Claim.'], 'inputType' => 'text', 'eval' => ['maxlength' => 255, 'tl_class' => 'w50 clr', 'readonly' => true,], 'sql' => ['type' => 'string', 'length' => 255, 'notnull' => false,],];
+$GLOBALS['TL_DCA']['tl_user']['fields']['oidcLastLogin'] = ['sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0,],];
+$GLOBALS['TL_DCA']['tl_user']['config']['sql']['keys']['oidcIssuer,oidcClientId,oidcSubject'] = 'unique';

@@ -1,0 +1,57 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  SwoopDe\ContaoSsoBundle\:
+    resource: '../src/'
+    exclude:
+      - '../src/ContaoManager/'
+      - '../src/DependencyInjection/'
+      - '../src/Data/'
+      - '../src/Model/'
+      - '../src/SwoopDeContaoSsoBundle.php'
+
+  # Für Contao 5.3 / Symfony 6.4 notwendig
+  SwoopDe\ContaoSsoBundle\Controller\:
+    resource: '../src/Controller/'
+    public: true
+    tags:
+      - 'controller.service_arguments'
+
+  SwoopDe\ContaoSsoBundle\Security\SecretCipher:
+    arguments:
+      $kernelSecret: '%kernel.secret%'
+
+  SwoopDe\ContaoSsoBundle\Provider\SsoConfigurationProvider:
+    arguments:
+      $cache: '@cache.app'
+
+  SwoopDe\ContaoSsoBundle\EventListener\DataContainer\SsoConfigurationCallbacks:
+    public: true
+
+  swoop_de_contao_sso.dca.configuration_callbacks:
+    alias: SwoopDe\ContaoSsoBundle\EventListener\DataContainer\SsoConfigurationCallbacks
+    public: true
+
+  SwoopDe\ContaoSsoBundle\Security\OidcBackendAuthenticator:
+    arguments:
+      $backendUserProvider: '@contao.security.backend_user_provider'
+
+  SwoopDe\ContaoSsoBundle\EventListener\BackendLogoutListener:
+    tags:
+      - name: kernel.event_listener
+        dispatcher: security.event_dispatcher.contao_backend
+        event: Symfony\Component\Security\Http\Event\LogoutEvent
+        method: __invoke
+        priority: -1000
+
+  SwoopDe\ContaoSsoBundle\Oidc\OidcClient:
+    arguments:
+      $clockSkew: 60
+      $cache: '@cache.app'
+
+
+  SwoopDe\ContaoSsoBundle\Security\SsoRouteRequestMatcher:
+    public: true
+

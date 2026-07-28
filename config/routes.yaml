@@ -1,0 +1,6 @@
+swoop_de_contao_sso_controllers:
+  resource:
+    path: ../src/Controller/
+    namespace: SwoopDe\ContaoSsoBundle\Controller
+  type: attribute
+  prefix: '%contao.backend.route_prefix%'

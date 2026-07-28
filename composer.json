@@ -1,0 +1,66 @@
+{
+  "name": "swoopde/contao-sso-bundle",
+  "description": "Generic OpenID Connect single sign-on for the Contao 5.7 backend.",
+  "type": "contao-bundle",
+  "license": "LGPL-3.0-or-later",
+  "keywords": ["contao", "sso", "oidc", "openid-connect", "keycloak"],
+  "homepage": "https://github.com/swoopde/contao-sso-bundle",
+  "support": {
+    "issues": "https://github.com/swoopde/contao-sso-bundle/issues",
+    "source": "https://github.com/swoopde/contao-sso-bundle"
+  },
+  "require": {
+    "php": "^8.2",
+    "contao/core-bundle": "^5.3",
+    "contao/manager-plugin": "^2.13",
+    "firebase/php-jwt": "^6.11 || ^7.0",
+    "psr/log": "^1.1 || ^2.0 || ^3.0",
+    "symfony/cache-contracts": "^3.5",
+    "symfony/config": "^6.4 || ^7.0",
+    "symfony/dependency-injection": "^6.4 || ^7.0",
+    "symfony/event-dispatcher": "^6.4 || ^7.0",
+    "symfony/http-client": "^6.4 || ^7.0",
+    "symfony/http-foundation": "^6.4 || ^7.0",
+    "symfony/http-kernel": "^6.4 || ^7.0",
+    "symfony/routing": "^6.4 || ^7.0",
+    "symfony/security-bundle": "^6.4 || ^7.0",
+    "symfony/security-core": "^6.4 || ^7.0",
+    "symfony/security-http": "^6.4 || ^7.0"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "squizlabs/php_codesniffer": "^3.13",
+    "symfony/phpunit-bridge": "^7.3"
+  },
+  "conflict": {
+    "contao/manager-plugin": "<2.0 || >=3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "SwoopDe\\ContaoSsoBundle\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "SwoopDe\\ContaoSsoBundle\\Tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "contao-manager-plugin": "SwoopDe\\ContaoSsoBundle\\ContaoManager\\Plugin"
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse",
+    "cs": "phpcs"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "contao-components/installer": true,
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
