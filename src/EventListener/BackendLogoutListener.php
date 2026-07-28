@@ -9,8 +9,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-final class BackendLogoutListener
-{
+final class BackendLogoutListener {
     private const ID_TOKEN_SECURITY_ATTRIBUTE =
         'swoop_de_contao_sso.id_token';
 
@@ -20,8 +19,7 @@ final class BackendLogoutListener
     ) {
     }
 
-    public function __invoke(LogoutEvent $event): void
-    {
+    public function __invoke(LogoutEvent $event): void {
         $idToken = null;
         $token = $event->getToken();
 

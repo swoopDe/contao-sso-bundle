@@ -12,8 +12,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
-final class BackendLoginRedirectSubscriber implements EventSubscriberInterface
-{
+final class BackendLoginRedirectSubscriber implements EventSubscriberInterface {
     public function __construct(
         private readonly UrlGeneratorInterface $router,
         private readonly TokenStorageInterface $tokenStorage,
@@ -21,8 +20,7 @@ final class BackendLoginRedirectSubscriber implements EventSubscriberInterface
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
+    public static function getSubscribedEvents(): array {
         return [
             KernelEvents::REQUEST => [
                 'onKernelRequest',
@@ -31,8 +29,7 @@ final class BackendLoginRedirectSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function onKernelRequest(RequestEvent $event): void
-    {
+    public function onKernelRequest(RequestEvent $event): void {
         if (!$event->isMainRequest()) {
             return;
         }
@@ -108,7 +105,7 @@ final class BackendLoginRedirectSubscriber implements EventSubscriberInterface
             $target === $backendLogin
             || str_starts_with(
                 $target,
-                $backendLogin.'?',
+                $backendLogin . '?',
             )
         ) {
             $target = $this->router->generate(

@@ -8,20 +8,22 @@ namespace SwoopDe\ContaoSsoBundle\Repository;
 use Doctrine\DBAL\Connection;
 use SwoopDe\ContaoSsoBundle\Data\SsoConfiguration;
 use SwoopDe\ContaoSsoBundle\Security\SecretCipher;
+use Throwable;
+use function in_array;
+use function is_array;
+use function is_resource;
+use function is_string;
 
-final class SsoConfigurationRepository
-{
+final class SsoConfigurationRepository {
     private const TABLE = 'tl_swoopde_sso';
 
     public function __construct(
-        private readonly Connection   $connection,
+        private readonly Connection $connection,
         private readonly SecretCipher $secretCipher,
-    )
-    {
+    ) {
     }
 
-    public function find(): SsoConfiguration
-    {
+    public function find(): SsoConfiguration {
         if (!$this->tableExists()) {
             return SsoConfiguration::disabled();
         }
@@ -102,8 +104,88 @@ final class SsoConfigurationRepository
         );
     }
 
-    public function findEncryptedSecret(int $id): string
-    {
+    private function tableExists(): bool {
+        try {
+            return $this->connection
+                ->createSchemaManager()
+                ->tablesExist([self::TABLE]);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function parseScopes(string $scopes): array {
+        $values = preg_split(
+            '/\s+/',
+            trim($scopes),
+        );
+
+        if (!is_array($values)) {
+            return ['openid'];
+        }
+
+        $values = array_values(
+            array_unique(
+                array_filter(
+                    array_map(
+                        static fn(string $value): string => trim($value),
+                        $values,
+                    ),
+                ),
+            ),
+        );
+
+        if (!in_array('openid', $values, true)) {
+            array_unshift($values, 'openid');
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function parseGroups(mixed $value): array {
+        if (
+            null === $value
+            || '' === $value
+        ) {
+            return [];
+        }
+
+        if (is_resource($value)) {
+            $value = stream_get_contents($value);
+        }
+
+        if (!is_string($value)) {
+            return [];
+        }
+
+        $groups = @unserialize(
+            $value,
+            [
+                'allowed_classes' => false,
+            ],
+        );
+
+        if (!is_array($groups)) {
+            return [];
+        }
+
+        return array_values(
+            array_unique(
+                array_map(
+                    'intval',
+                    $groups,
+                ),
+            ),
+        );
+    }
+
+    public function findEncryptedSecret(int $id): string {
         if (!$this->tableExists()) {
             return '';
         }
@@ -118,8 +200,7 @@ final class SsoConfigurationRepository
             : (string)$value;
     }
 
-    public function count(): int
-    {
+    public function count(): int {
         if (!$this->tableExists()) {
             return 0;
         }
@@ -129,8 +210,7 @@ final class SsoConfigurationRepository
         );
     }
 
-    public function firstId(): ?int
-    {
+    public function firstId(): ?int {
         if (!$this->tableExists()) {
             return null;
         }
@@ -146,8 +226,7 @@ final class SsoConfigurationRepository
         return (int)$id;
     }
 
-    public function createDefault(): int
-    {
+    public function createDefault(): int {
         $this->connection->insert(
             self::TABLE,
             [
@@ -172,89 +251,5 @@ final class SsoConfigurationRepository
         );
 
         return (int)$this->connection->lastInsertId();
-    }
-
-    private function tableExists(): bool
-    {
-        try {
-            return $this->connection
-                ->createSchemaManager()
-                ->tablesExist([self::TABLE]);
-        } catch (\Throwable) {
-            return false;
-        }
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function parseScopes(string $scopes): array
-    {
-        $values = preg_split(
-            '/\s+/',
-            trim($scopes),
-        );
-
-        if (!\is_array($values)) {
-            return ['openid'];
-        }
-
-        $values = array_values(
-            array_unique(
-                array_filter(
-                    array_map(
-                        static fn(string $value): string => trim($value),
-                        $values,
-                    ),
-                ),
-            ),
-        );
-
-        if (!\in_array('openid', $values, true)) {
-            array_unshift($values, 'openid');
-        }
-
-        return $values;
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function parseGroups(mixed $value): array
-    {
-        if (
-            null === $value
-            || '' === $value
-        ) {
-            return [];
-        }
-
-        if (\is_resource($value)) {
-            $value = stream_get_contents($value);
-        }
-
-        if (!\is_string($value)) {
-            return [];
-        }
-
-        $groups = @unserialize(
-            $value,
-            [
-                'allowed_classes' => false,
-            ],
-        );
-
-        if (!\is_array($groups)) {
-            return [];
-        }
-
-        return array_values(
-            array_unique(
-                array_map(
-                    'intval',
-                    $groups,
-                ),
-            ),
-        );
     }
 }

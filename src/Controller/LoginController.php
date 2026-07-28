@@ -11,8 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class LoginController
-{
+final class LoginController {
     public function __construct(
         private readonly OidcClient $oidcClient,
         private readonly LoginStateManager $stateManager,
@@ -29,8 +28,7 @@ final class LoginController
         ],
         methods: ['GET'],
     )]
-    public function __invoke(Request $request): RedirectResponse
-    {
+    public function __invoke(Request $request): RedirectResponse {
         $targetPath = $request->query->getString('target');
 
         $state = $this->stateManager->create(
@@ -47,9 +45,9 @@ final class LoginController
         return new RedirectResponse(
             $this->oidcClient->authorizationUrl(
                 $redirectUri,
-                (string) $state['state'],
-                (string) $state['nonce'],
-                (string) $state['code_verifier'],
+                (string)$state['state'],
+                (string)$state['nonce'],
+                (string)$state['code_verifier'],
             ),
         );
     }

@@ -3,7 +3,13 @@
   "description": "Generic OpenID Connect single sign-on for the Contao 5.7 backend.",
   "type": "contao-bundle",
   "license": "LGPL-3.0-or-later",
-  "keywords": ["contao", "sso", "oidc", "openid-connect", "keycloak"],
+  "keywords": [
+    "contao",
+    "sso",
+    "oidc",
+    "openid-connect",
+    "keycloak"
+  ],
   "homepage": "https://github.com/swoopde/contao-sso-bundle",
   "support": {
     "issues": "https://github.com/swoopde/contao-sso-bundle/issues",

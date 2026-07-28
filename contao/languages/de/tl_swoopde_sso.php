@@ -93,3 +93,21 @@ $GLOBALS['TL_LANG']['tl_swoopde_sso']['claimName'] = [
     'Namens-Claim',
     'Claim mit dem vollständigen Namen. Standard: name.',
 ];
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debug_legend'] =
+    'Debug und Protokollierung';
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugEnabled'] = [
+    'Debug aktivieren',
+    'Aktiviert die ausführliche Protokollierung der OIDC- und SSO-Abläufe. Zugangsdaten, Tokens und andere sensible Werte werden standardmäßig maskiert.',
+];
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugCredentials'] = [
+    'Credentials protokollieren',
+    'Protokolliert zusätzlich sensible Werte wie Client Secret, Authorization Code, Access Token, ID Token und Refresh Token unmaskiert. Diese Option sollte nur kurzfristig zur Fehlersuche aktiviert werden.',
+];
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugLogFile'] = [
+    'Debug-Logdatei',
+    'Pfad zur OIDC-Logdatei. Relative Pfade werden vom Projektverzeichnis aus aufgelöst, zum Beispiel „var/log/oidc.log“. Ein absoluter Pfad wie „/var/log/contao/oidc.log“ ist ebenfalls möglich.',
+];

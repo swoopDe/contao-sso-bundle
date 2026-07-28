@@ -13,18 +13,16 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Throwable;
-use Psr\Log\LoggerInterface;
+use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
 
-final class OidcClient
-{
+final class OidcClient {
     public function __construct(
-        private readonly HttpClientInterface      $httpClient,
-        private readonly CacheInterface           $cache,
+        private readonly HttpClientInterface $httpClient,
+        private readonly CacheInterface $cache,
         private readonly SsoConfigurationProvider $configurationProvider,
-        private readonly int                      $clockSkew = 60,
-        private readonly LoggerInterface $logger,
-    )
-    {
+        private readonly int $clockSkew = 60,
+        private readonly SsoDebugLogger $logger,
+    ) {
     }
 
     public function authorizationUrl(
@@ -32,8 +30,7 @@ final class OidcClient
         string $state,
         string $nonce,
         string $codeVerifier,
-    ): string
-    {
+    ): string {
 
         $settings = $this->configurationProvider->requireEnabled();
         $configuration = $this->configuration($settings->issuer);
@@ -70,8 +67,7 @@ final class OidcClient
 
     private function configuration(
         string $issuer,
-    ): OidcConfiguration
-    {
+    ): OidcConfiguration {
 
         $issuer = rtrim($issuer, '/');
 
@@ -144,10 +140,10 @@ final class OidcClient
         $this->logger->debug('========== OIDC TOKEN EXCHANGE ==========');
 
         $this->logger->debug('Configuration', [
-            'issuer'        => $settings->issuer,
-            'client_id'     => $settings->clientId,
+            'issuer' => $settings->issuer,
+            'client_id' => $settings->clientId,
             'client_secret' => $settings->clientSecret,
-            'redirect_uri'  => $redirectUri,
+            'redirect_uri' => $redirectUri,
         ]);
 
         $this->logger->debug('Authorization Code', [
@@ -216,7 +212,7 @@ final class OidcClient
                 'data' => $data,
             ]);
 
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             throw new SsoAuthenticationException(
                 'The OIDC token response could not be read.',
                 0,
@@ -249,9 +245,8 @@ final class OidcClient
 
     public function validateUser(
         TokenSet $tokens,
-        string   $expectedNonce,
-    ): OidcUser
-    {
+        string $expectedNonce,
+    ): OidcUser {
         $settings = $this->configurationProvider->requireEnabled();
         $configuration = $this->configuration($settings->issuer);
 
@@ -385,8 +380,7 @@ final class OidcClient
     /**
      * @return array<string, mixed>
      */
-    private function jwks(string $uri): array
-    {
+    private function jwks(string $uri): array {
         return $this->cache->get(
             'swoop_de_contao_sso.jwks.' . sha1($uri),
             function (
@@ -413,11 +407,10 @@ final class OidcClient
      * @param array<string, mixed> $claims
      */
     private function claim(
-        array            $claims,
+        array $claims,
         SsoConfiguration $settings,
-        string           $logicalName,
-    ): string
-    {
+        string $logicalName,
+    ): string {
         $claimName = $settings->claims[$logicalName] ?? null;
 
         if (
@@ -436,9 +429,8 @@ final class OidcClient
 
     public function logoutUrl(
         ?string $idToken,
-        string  $postLogoutRedirectUri,
-    ): string
-    {
+        string $postLogoutRedirectUri,
+    ): string {
         /*
          * Beim Logout nicht assertUsable() verwenden.
          *

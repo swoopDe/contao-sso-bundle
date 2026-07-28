@@ -7,6 +7,7 @@ namespace SwoopDe\ContaoSsoBundle\EventListener\DataContainer;
 use Contao\CoreBundle\Exception\ResponseException;
 use Contao\DataContainer;
 use Contao\Input;
+use Exception;
 use SwoopDe\ContaoSsoBundle\Provider\SsoConfigurationProvider;
 use SwoopDe\ContaoSsoBundle\Repository\SsoConfigurationRepository;
 use SwoopDe\ContaoSsoBundle\Security\SecretCipher;
@@ -14,8 +15,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Contao\Message;
 
-final class SsoConfigurationCallbacks
-{
+final class SsoConfigurationCallbacks {
     public function __construct(
         private readonly SsoConfigurationRepository $repository,
         private readonly SsoConfigurationProvider $provider,
@@ -94,18 +94,25 @@ final class SsoConfigurationCallbacks
         }
 
         if ('' === $value) {
-            throw new \Exception(
+            throw new Exception(
                 'Bitte geben Sie einen OIDC-Issuer an.',
             );
         }
 
         if (false === filter_var($value, FILTER_VALIDATE_URL)) {
-            throw new \Exception(
+            throw new Exception(
                 'Bitte geben Sie eine gültige Issuer-URL an.',
             );
         }
 
         return rtrim($value, '/');
+    }
+
+    /**
+     * Ermittelt den neuen Checkbox-Wert aus dem aktuellen POST-Request.
+     */
+    private function isSsoEnabled(): bool {
+        return '1' === (string)Input::post('enabled');
     }
 
     /**
@@ -124,7 +131,7 @@ final class SsoConfigurationCallbacks
         }
 
         if ('' === $value) {
-            throw new \Exception(
+            throw new Exception(
                 'Bitte geben Sie eine OIDC-Client-ID an.',
             );
         }
@@ -192,7 +199,7 @@ final class SsoConfigurationCallbacks
          * SSO wird aktiviert, aber es existiert noch kein Secret.
          */
         if ('' === $value) {
-            throw new \Exception(
+            throw new Exception(
                 'Bitte geben Sie ein OIDC-Client-Secret an.',
             );
         }
@@ -208,6 +215,32 @@ final class SsoConfigurationCallbacks
         );
 
         return $encryptedSecret;
+    }
+
+    /**
+     * Ermittelt die ID des aktuell bearbeiteten Datensatzes.
+     */
+    private function resolveRecordId(
+        ?DataContainer $dataContainer,
+    ): ?int {
+        if (
+            null !== $dataContainer
+            && null !== $dataContainer->id
+            && is_numeric($dataContainer->id)
+        ) {
+            return (int)$dataContainer->id;
+        }
+
+        $id = Input::get('id');
+
+        if (is_numeric($id)) {
+            return (int)$id;
+        }
+
+        /*
+         * Fallback für den Single-Record-Modus.
+         */
+        return $this->repository->firstId();
     }
 
     /**
@@ -238,10 +271,10 @@ final class SsoConfigurationCallbacks
             array_unique(
                 array_filter(
                     array_map(
-                        static fn (string $scope): string => trim($scope),
+                        static fn(string $scope): string => trim($scope),
                         $scopes,
                     ),
-                    static fn (string $scope): bool => '' !== $scope,
+                    static fn(string $scope): bool => '' !== $scope,
                 ),
             ),
         );
@@ -260,39 +293,5 @@ final class SsoConfigurationCallbacks
         ?DataContainer $dataContainer = null,
     ): void {
         $this->provider->clearCache();
-    }
-
-    /**
-     * Ermittelt den neuen Checkbox-Wert aus dem aktuellen POST-Request.
-     */
-    private function isSsoEnabled(): bool
-    {
-        return '1' === (string) Input::post('enabled');
-    }
-
-    /**
-     * Ermittelt die ID des aktuell bearbeiteten Datensatzes.
-     */
-    private function resolveRecordId(
-        ?DataContainer $dataContainer,
-    ): ?int {
-        if (
-            null !== $dataContainer
-            && null !== $dataContainer->id
-            && is_numeric($dataContainer->id)
-        ) {
-            return (int) $dataContainer->id;
-        }
-
-        $id = Input::get('id');
-
-        if (is_numeric($id)) {
-            return (int) $id;
-        }
-
-        /*
-         * Fallback für den Single-Record-Modus.
-         */
-        return $this->repository->firstId();
     }
 }

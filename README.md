@@ -1,9 +1,9 @@
 # swoopde/contao-sso-bundle
 
-Generic OpenID Connect SSO for the Contao 5.3+ backend.
-Testet under 5.3 and 5.7
+Generic OpenID Connect SSO for the Contao 5.3+ backend. Testet under 5.3 and 5.7
 
-The identity provider authenticates the person. Contao remains authoritative for backend permissions, groups, page mounts, file mounts and administrator status.
+The identity provider authenticates the person. Contao remains authoritative for backend permissions, groups, page
+mounts, file mounts and administrator status.
 
 ## Features
 
@@ -27,39 +27,6 @@ php vendor/bin/contao-console contao:migrate
 php vendor/bin/contao-console cache:clear
 ```
 
-```bash
-## im Projekt config/config.yaml
-
-#swoop_de_contao_sso:
-#  issuer: '%env(OIDC_ISSUER)%'
-#  client_id: '%env(OIDC_CLIENT_ID)%'
-#  client_secret: '%env(OIDC_CLIENT_SECRET)%'
-#
-#  enabled: true
-#  auto_redirect: true
-#
-#  auto_create_users: true
-#  link_by_email: true
-#  link_by_username: true
-#
-#  update_profile: true
-#
-#  default_groups: []
-#
-#  claims:
-#    subject: sub
-#    username: preferred_username
-#    email: email
-#    name: name
-```
-
-```bash
-## im Projekt .env.local
-OIDC_ISSUER=https://DOMAIN/realms/DEIN_REALM
-#unter #realm (swoop) clinet anlegen, wenn nicht vorhanden
-OIDC_CLIENT_ID=DEINE_CLIENT_ID
-OIDC_CLIENT_SECRET=DEIN_SECRET
-```
 
 For a local path repository during development:
 
@@ -88,33 +55,7 @@ composer require swoopde/contao-sso-bundle:dev-main -W
 
 The registered Symfony configuration namespace is **`swoop_de_contao_sso`**.
 
-`config/config.yaml`:
 
-```yaml
-swoop_de_contao_sso:
-    issuer: '%env(OIDC_ISSUER)%'
-    client_id: '%env(OIDC_CLIENT_ID)%'
-    client_secret: '%env(OIDC_CLIENT_SECRET)%'
-
-    enabled: true
-    auto_redirect: true
-
-    auto_create_users: true
-    link_by_email: true
-    link_by_username: false
-    update_profile: true
-
-    # Applied only while a new tl_user record is created.
-    default_groups: []
-```
-
-`.env.local` for Keycloak:
-
-```dotenv
-OIDC_ISSUER=https://login.swoop.de/realms/YOUR_REALM
-OIDC_CLIENT_ID=contao-backend
-OIDC_CLIENT_SECRET=YOUR_CLIENT_SECRET
-```
 
 The issuer is the complete realm URL, not only `https://login.swoop.de`.
 
@@ -148,7 +89,8 @@ At login the bundle searches in this order:
 3. username, when `link_by_username` is enabled
 4. create a non-admin user, when `auto_create_users` is enabled
 
-A newly created user is never an administrator. Make the user an administrator in Contao after the first login. The bundle never modifies the following data on existing users:
+A newly created user is never an administrator. Make the user an administrator in Contao after the first login. The
+bundle never modifies the following data on existing users:
 
 - `admin`
 - `groups`

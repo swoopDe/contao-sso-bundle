@@ -93,3 +93,22 @@ $GLOBALS['TL_LANG']['tl_swoopde_sso']['claimName'] = [
     'Name claim',
     'Claim containing the full name. Default: name.',
 ];
+
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debug_legend'] =
+    'Debugging and logging';
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugEnabled'] = [
+    'Enable debugging',
+    'Enables detailed logging of OIDC and SSO operations. Credentials, tokens and other sensitive values are masked by default.',
+];
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugCredentials'] = [
+    'Log credentials',
+    'Additionally logs sensitive values such as the client secret, authorization code, access token, ID token and refresh token without masking. Enable this option only temporarily.',
+];
+
+$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugLogFile'] = [
+    'Debug log file',
+    'Path to the OIDC log file. Relative paths are resolved from the project directory. Absolute paths are also supported.',
+];

@@ -7,8 +7,7 @@ namespace SwoopDe\ContaoSsoBundle\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class CallbackController
-{
+final class CallbackController {
     #[Route(
         path: '/sso/callback',
         name: 'swoop_de_contao_sso_callback',
@@ -18,8 +17,7 @@ final class CallbackController
         ],
         methods: ['GET'],
     )]
-    public function __invoke(): Response
-    {
+    public function __invoke(): Response {
         return new Response('', Response::HTTP_NO_CONTENT);
     }
 }

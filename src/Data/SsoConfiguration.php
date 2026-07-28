@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace SwoopDe\ContaoSsoBundle\Data;
 
-final readonly class SsoConfiguration
-{
+use RuntimeException;
+use function in_array;
+
+final readonly class SsoConfiguration {
     /**
      * @param list<string> $scopes
      * @param list<int>    $defaultGroups
@@ -15,7 +17,7 @@ final readonly class SsoConfiguration
      *     username: string,
      *     email: string,
      *     name: string
-     * } $claims
+     * }                   $claims
      */
     public function __construct(
         public bool $enabled,
@@ -34,8 +36,7 @@ final readonly class SsoConfiguration
     ) {
     }
 
-    public static function disabled(): self
-    {
+    public static function disabled(): self {
         return new self(
             enabled: false,
             issuer: '',
@@ -62,34 +63,33 @@ final readonly class SsoConfiguration
         );
     }
 
-    public function assertUsable(): void
-    {
+    public function assertUsable(): void {
         if (!$this->enabled) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'OpenID Connect SSO is disabled.',
             );
         }
 
         if ('' === $this->issuer) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'The OIDC issuer is not configured.',
             );
         }
 
         if ('' === $this->clientId) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'The OIDC client ID is not configured.',
             );
         }
 
         if ('' === $this->clientSecret) {
-            throw new \RuntimeException(
+            throw new RuntimeException(
                 'The OIDC client secret is not configured.',
             );
         }
 
-        if (!\in_array('openid', $this->scopes, true)) {
-            throw new \RuntimeException(
+        if (!in_array('openid', $this->scopes, true)) {
+            throw new RuntimeException(
                 'The OIDC scope "openid" is required.',
             );
         }

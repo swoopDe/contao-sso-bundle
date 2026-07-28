@@ -18,7 +18,7 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
         'closed' => true,
         'notCopyable' => true,
         'notDeletable' => true,
-        'enableVersioning' => false,
+        'enableVersioning' => true,
 
         'onload_callback' => [
             [
@@ -73,6 +73,7 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
     'palettes' => [
         '__selector__' => [
             'enabled',
+            'debugEnabled',
         ],
 
         'default' => '
@@ -90,21 +91,28 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
             updateProfile,
             defaultGroups;
 
-        {claims_legend:hide},
+        {claims_legend},
             claimSubject,
             claimUsername,
             claimEmail,
-            claimName
+            claimName;
+            
+        {debug_legend},
+            debugEnabled;    
     ',
     ],
 
     'subpalettes' => [
         'enabled' => '
-        issuer,
-        clientId,
-        clientSecret,
-        scopes
-    ',
+            issuer,
+            clientId,
+            clientSecret,
+            scopes
+        ',
+        'debugEnabled' => '
+            debugCredentials,
+            debugLogFile
+        ',
     ],
 
     'fields' => [
@@ -126,15 +134,52 @@ $GLOBALS['TL_DCA']['tl_swoopde_sso'] = [
 
         'enabled' => [
             'inputType' => 'checkbox',
-
             'eval' => [
                 'submitOnChange' => true,
                 'tl_class' => 'w50',
             ],
-
             'sql' => [
                 'type' => Types::BOOLEAN,
                 'default' => false,
+            ],
+        ],
+        'debugEnabled' => [
+            'inputType' => 'checkbox',
+            'eval' => [
+                'submitOnChange' => true,
+                'tl_class' => 'w50',
+            ],
+            'sql' => [
+                'type' => 'boolean',
+                'default' => false,
+            ],
+        ],
+        'debugCredentials' => [
+            'label' => &$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugCredentials'],
+            'inputType' => 'checkbox',
+            'eval' => [
+                'tl_class' => 'w50',
+            ],
+            'sql' => [
+                'type' => 'boolean',
+                'default' => false,
+            ],
+        ],
+
+        'debugLogFile' => [
+            'label' => &$GLOBALS['TL_LANG']['tl_swoopde_sso']['debugLogFile'],
+            'inputType' => 'text',
+            'default' => 'var/logs/oidc.log',
+            'eval' => [
+                'mandatory' => false,
+                'maxlength' => 255,
+                'decodeEntities' => true,
+                'tl_class' => 'w100 clr',
+            ],
+            'sql' => [
+                'type' => 'string',
+                'length' => 255,
+                'default' => 'var/logs/oidc.log',
             ],
         ],
 

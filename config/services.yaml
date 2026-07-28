@@ -55,3 +55,6 @@ services:
   SwoopDe\ContaoSsoBundle\Security\SsoRouteRequestMatcher:
     public: true
 
+  SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger:
+    arguments:
+      $projectDir: '%kernel.project_dir%'

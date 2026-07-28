@@ -18,10 +18,10 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
-use Psr\Log\LoggerInterface;
+use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
+use Throwable;
 
-final class OidcBackendAuthenticator extends AbstractAuthenticator
-{
+final class OidcBackendAuthenticator extends AbstractAuthenticator {
     private const ID_TOKEN_SECURITY_ATTRIBUTE =
         'swoop_de_contao_sso.id_token';
 
@@ -35,23 +35,21 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
         private readonly UserProviderInterface $backendUserProvider,
         private readonly UrlGeneratorInterface $router,
         private readonly SsoConfigurationProvider $configurationProvider,
-        private readonly LoggerInterface $logger,
+        private readonly SsoDebugLogger $logger,
     ) {
     }
 
-    public function supports(Request $request): ?bool
-    {
+    public function supports(Request $request): ?bool {
         return 'swoop_de_contao_sso_callback'
             === $request->attributes->get('_route');
     }
 
-    public function authenticate(Request $request): SelfValidatingPassport
-    {
+    public function authenticate(Request $request): SelfValidatingPassport {
         $error = $request->query->getString('error');
 
         if ('' !== $error) {
             throw new SsoAuthenticationException(
-                'OIDC provider error: '.$error,
+                'OIDC provider error: ' . $error,
             );
         }
 
@@ -69,7 +67,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
                 $request,
                 $state,
             );
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             throw new SsoAuthenticationException(
                 $exception->getMessage(),
                 0,
@@ -87,7 +85,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
         $tokens = $this->oidcClient->exchangeCode(
             $code,
             $redirectUri,
-            (string) $loginState['code_verifier'],
+            (string)$loginState['code_verifier'],
         );
 
         $this->logger->debug('TokenSet', [
@@ -98,7 +96,7 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
 
         $oidcUser = $this->oidcClient->validateUser(
             $tokens,
-            (string) $loginState['nonce'],
+            (string)$loginState['nonce'],
         );
 
         $this->logger->debug('Validated User', [
@@ -133,12 +131,47 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
 
         return new SelfValidatingPassport(
             new UserBadge(
-                (string) $model->username,
-                fn () => $this->backendUserProvider->loadUserByIdentifier(
-                    (string) $model->username,
+                (string)$model->username,
+                fn() => $this->backendUserProvider->loadUserByIdentifier(
+                    (string)$model->username,
                 ),
             ),
         );
+    }
+
+    private function isValidBackendTarget(string $target): bool {
+        /*
+         * Externe Weiterleitungen verhindern.
+         */
+        if (
+            str_starts_with($target, 'http://')
+            || str_starts_with($target, 'https://')
+            || str_starts_with($target, '//')
+        ) {
+            return false;
+        }
+
+        /*
+         * Nur lokale absolute Pfade erlauben.
+         */
+        if (!str_starts_with($target, '/')) {
+            return false;
+        }
+
+        /*
+         * Backend-Prefix dynamisch über die Contao-Route ermitteln.
+         * Beispielsweise /admin oder /contao.
+         */
+        $backendPath = rtrim(
+            $this->router->generate('contao_backend'),
+            '/',
+        );
+
+        return $target === $backendPath
+            || str_starts_with(
+                $target,
+                $backendPath . '/',
+            );
     }
 
     public function onAuthenticationSuccess(
@@ -200,41 +233,5 @@ final class OidcBackendAuthenticator extends AbstractAuthenticator
         );
 
         return new RedirectResponse($loginUrl);
-    }
-
-    private function isValidBackendTarget(string $target): bool
-    {
-        /*
-         * Externe Weiterleitungen verhindern.
-         */
-        if (
-            str_starts_with($target, 'http://')
-            || str_starts_with($target, 'https://')
-            || str_starts_with($target, '//')
-        ) {
-            return false;
-        }
-
-        /*
-         * Nur lokale absolute Pfade erlauben.
-         */
-        if (!str_starts_with($target, '/')) {
-            return false;
-        }
-
-        /*
-         * Backend-Prefix dynamisch über die Contao-Route ermitteln.
-         * Beispielsweise /admin oder /contao.
-         */
-        $backendPath = rtrim(
-            $this->router->generate('contao_backend'),
-            '/',
-        );
-
-        return $target === $backendPath
-            || str_starts_with(
-                $target,
-                $backendPath.'/',
-            );
     }
 }

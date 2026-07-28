@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace SwoopDe\ContaoSsoBundle\Oidc;
 
-final readonly class OidcConfiguration
-{
+use UnexpectedValueException;
+
+final readonly class OidcConfiguration {
     public function __construct(
         public string $issuer,
         public string $authorizationEndpoint,
@@ -16,11 +17,10 @@ final readonly class OidcConfiguration
     }
 
     /** @param array<string, mixed> $data */
-    public static function fromArray(array $data): self
-    {
-        foreach (['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri'] as $key) {
+    public static function fromArray(array $data): self {
+        foreach(['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri'] as $key) {
             if (!isset($data[$key]) || !is_string($data[$key]) || '' === trim($data[$key])) {
-                throw new \UnexpectedValueException(sprintf('OIDC discovery is missing "%s".', $key));
+                throw new UnexpectedValueException(sprintf('OIDC discovery is missing "%s".', $key));
             }
         }
 

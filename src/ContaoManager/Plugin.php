@@ -18,10 +18,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouteCollection;
 use SwoopDe\ContaoSsoBundle\Security\SsoRouteRequestMatcher;
 
-final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, RoutingPluginInterface
-{
-    public function getBundles(ParserInterface $parser): array
-    {
+final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, RoutingPluginInterface {
+    public function getBundles(ParserInterface $parser): array {
         return [
             BundleConfig::create(SwoopDeContaoSsoBundle::class)
                 ->setLoadAfter([ContaoCoreBundle::class]),
@@ -37,7 +35,7 @@ final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, R
             return $extensionConfigs;
         }
 
-        foreach ($extensionConfigs as &$config) {
+        foreach($extensionConfigs as &$config) {
             if (!isset($config['firewalls']['contao_backend'])) {
                 continue;
             }
@@ -79,7 +77,7 @@ final class Plugin implements BundlePluginInterface, ExtensionPluginInterface, R
         LoaderResolverInterface $resolver,
         KernelInterface $kernel,
     ): ?RouteCollection {
-        $file = __DIR__.'/../../config/routes.yaml';
+        $file = __DIR__ . '/../../config/routes.yaml';
         $loader = $resolver->resolve($file);
 
         return null === $loader ? null : $loader->load($file);

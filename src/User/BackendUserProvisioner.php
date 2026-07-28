@@ -9,19 +9,17 @@ use Contao\UserModel;
 use SwoopDe\ContaoSsoBundle\Exception\SsoAuthenticationException;
 use SwoopDe\ContaoSsoBundle\Oidc\OidcUser;
 use SwoopDe\ContaoSsoBundle\Provider\SsoConfigurationProvider;
-use Psr\Log\LoggerInterface;
+use SwoopDe\ContaoSsoBundle\Logging\SsoDebugLogger;
 
-final class BackendUserProvisioner
-{
+final class BackendUserProvisioner {
     public function __construct(
         private readonly ContaoFramework $framework,
         private readonly SsoConfigurationProvider $configurationProvider,
-        private readonly LoggerInterface $logger,
+        private readonly SsoDebugLogger $logger,
     ) {
     }
 
-    public function provision(OidcUser $oidcUser): UserModel
-    {
+    public function provision(OidcUser $oidcUser): UserModel {
         /*
          * Der Callback wird innerhalb der Symfony-Security-Firewall
          * verarbeitet. Contao-Models benötigen deshalb eine explizite
@@ -34,6 +32,21 @@ final class BackendUserProvisioner
         $issuer = rtrim($configuration->issuer, '/');
         $clientId = trim($configuration->clientId);
         $subject = trim($oidcUser->subject);
+
+        $this->logger->debug('Provisioning input', [
+            'issuer' => $issuer,
+            'client_id' => $clientId,
+            'subject' => $subject,
+
+            'incoming_username' => $oidcUser->username,
+            'incoming_email' => $oidcUser->email,
+            'incoming_name' => $oidcUser->name,
+
+            'link_by_username' => $configuration->linkByUsername,
+            'link_by_email' => $configuration->linkByEmail,
+            'auto_create_users' => $configuration->autoCreateUsers,
+            'update_profile' => $configuration->updateProfile,
+        ]);
 
         if ('' === $subject) {
             throw new SsoAuthenticationException(
@@ -60,11 +73,10 @@ final class BackendUserProvisioner
                 $subject,
             ],
         );
-        $this->logger->debug('Provision User', [
-            'issuer' => $issuer,
-            'subject' => $subject,
-            'username' => $user->username ?? 'keinen username gefunden',
-            'email' => $user->email ?? 'keinen e-mail gefunden',
+        $this->logger->debug('OIDC identity lookup', [
+            'found' => null !== $user,
+            'user_id' => $user?->id,
+            'username' => $user?->username,
         ]);
 
         /*
@@ -104,11 +116,30 @@ final class BackendUserProvisioner
             && $configuration->linkByUsername
             && '' !== trim($oidcUser->username)
         ) {
+//            $this->logger->debug('OIDC User - vor UserModel::findOneBy', [
+//                'oidcUser.username' =>  $oidcUser->username,
+//                'configuration->linkByUsername' => $configuration->linkByUsername
+//            ]);
+
+            $this->logger->debug('Vor Username-Suche');
             $candidate = UserModel::findOneBy(
                 'username',
                 trim($oidcUser->username),
             );
+            $this->logger->debug('Nach Username-Suche', [
+                'candidate' => null !== $candidate,
+            ]);
 
+            $this->logger->debug('Vor assertUserCanBeLinked', [
+                'candidate_id' => $candidate->id,
+                'candidate_username' => $candidate->username,
+                'stored_oidc_issuer' => $candidate->oidcIssuer,
+                'stored_oidc_client_id' => $candidate->oidcClientId,
+                'stored_oidc_subject' => $candidate->oidcSubject,
+                'incoming_issuer' => $issuer,
+                'incoming_client_id' => $clientId,
+                'incoming_subject' => $subject,
+            ]);
             if (null !== $candidate) {
                 $this->assertUserCanBeLinked(
                     $candidate,
@@ -116,6 +147,7 @@ final class BackendUserProvisioner
                     $clientId,
                     $subject,
                 );
+                $this->logger->debug('Nach assertUserCanBeLinked');
 
                 $user = $candidate;
             }
@@ -162,11 +194,11 @@ final class BackendUserProvisioner
             }
         }
 
-        if ((bool) $user->disable) {
+        if ((bool)$user->disable) {
             throw new SsoAuthenticationException(
                 sprintf(
                     'The Contao backend user "%s" is disabled.',
-                    (string) $user->username,
+                    (string)$user->username,
                 ),
             );
         }
@@ -186,6 +218,66 @@ final class BackendUserProvisioner
         $user->save();
 
         return $user;
+    }
+
+    private function assertUserCanBeLinked(
+        UserModel $user,
+        string $issuer,
+        string $clientId,
+        string $subject,
+    ): void {
+        $storedIssuer = trim(
+            (string)($user->oidcIssuer ?? ''),
+        );
+
+        $storedClientId = trim(
+            (string)($user->oidcClientId ?? ''),
+        );
+
+        $storedSubject = trim(
+            (string)($user->oidcSubject ?? ''),
+        );
+
+        /*
+         * Noch vollständig unverknüpfter Benutzer: Verknüpfung zulassen.
+         */
+        if (
+            '' === $storedIssuer
+            && '' === $storedClientId
+            && '' === $storedSubject
+        ) {
+            return;
+        }
+
+        /*
+         * Teilweise gespeicherte Zuordnungen gelten als inkonsistent und
+         * werden nicht automatisch überschrieben.
+         */
+        if (
+            '' === $storedIssuer
+            || '' === $storedClientId
+            || '' === $storedSubject
+        ) {
+            throw new SsoAuthenticationException(
+                sprintf(
+                    'The Contao backend user "%s" has an incomplete OIDC identity assignment.',
+                    (string)$user->username,
+                ),
+            );
+        }
+
+        if (
+            $storedIssuer !== $issuer
+            || $storedClientId !== $clientId
+            || $storedSubject !== $subject
+        ) {
+            throw new SsoAuthenticationException(
+                sprintf(
+                    'The Contao backend user "%s" is already linked to another OIDC identity.',
+                    (string)$user->username,
+                ),
+            );
+        }
     }
 
     /**
@@ -283,7 +375,7 @@ final class BackendUserProvisioner
                         'intval',
                         $defaultGroups,
                     ),
-                    static fn (int $groupId): bool => $groupId > 0,
+                    static fn(int $groupId): bool => $groupId > 0,
                 ),
             ),
         );
@@ -311,7 +403,7 @@ final class BackendUserProvisioner
 
         if (
             '' !== $email
-            && $email !== (string) $user->email
+            && $email !== (string)$user->email
         ) {
             $existingUser = UserModel::findOneBy(
                 'email',
@@ -320,7 +412,7 @@ final class BackendUserProvisioner
 
             if (
                 null !== $existingUser
-                && (int) $existingUser->id !== (int) $user->id
+                && (int)$existingUser->id !== (int)$user->id
             ) {
                 throw new SsoAuthenticationException(
                     sprintf(
@@ -341,65 +433,5 @@ final class BackendUserProvisioner
          * Der Contao-Benutzername wird bewusst nicht automatisch geändert.
          * Er kann in Contao unabhängig vom OIDC preferred_username bleiben.
          */
-    }
-
-    private function assertUserCanBeLinked(
-        UserModel $user,
-        string $issuer,
-        string $clientId,
-        string $subject,
-    ): void {
-        $storedIssuer = trim(
-            (string) ($user->oidcIssuer ?? ''),
-        );
-
-        $storedClientId = trim(
-            (string) ($user->oidcClientId ?? ''),
-        );
-
-        $storedSubject = trim(
-            (string) ($user->oidcSubject ?? ''),
-        );
-
-        /*
-         * Noch vollständig unverknüpfter Benutzer: Verknüpfung zulassen.
-         */
-        if (
-            '' === $storedIssuer
-            && '' === $storedClientId
-            && '' === $storedSubject
-        ) {
-            return;
-        }
-
-        /*
-         * Teilweise gespeicherte Zuordnungen gelten als inkonsistent und
-         * werden nicht automatisch überschrieben.
-         */
-        if (
-            '' === $storedIssuer
-            || '' === $storedClientId
-            || '' === $storedSubject
-        ) {
-            throw new SsoAuthenticationException(
-                sprintf(
-                    'The Contao backend user "%s" has an incomplete OIDC identity assignment.',
-                    (string) $user->username,
-                ),
-            );
-        }
-
-        if (
-            $storedIssuer !== $issuer
-            || $storedClientId !== $clientId
-            || $storedSubject !== $subject
-        ) {
-            throw new SsoAuthenticationException(
-                sprintf(
-                    'The Contao backend user "%s" is already linked to another OIDC identity.',
-                    (string) $user->username,
-                ),
-            );
-        }
     }
 }

@@ -8,8 +8,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use SwoopDe\ContaoSsoBundle\Data\SsoConfiguration;
 use SwoopDe\ContaoSsoBundle\Repository\SsoConfigurationRepository;
 
-final class SsoConfigurationProvider
-{
+final class SsoConfigurationProvider {
     private const CACHE_KEY =
         'swoop_de_contao_sso.configuration';
 
@@ -19,8 +18,14 @@ final class SsoConfigurationProvider
     ) {
     }
 
-    public function get(): SsoConfiguration
-    {
+    public function requireEnabled(): SsoConfiguration {
+        $configuration = $this->get();
+        $configuration->assertUsable();
+
+        return $configuration;
+    }
+
+    public function get(): SsoConfiguration {
         $item = $this->cache->getItem(
             self::CACHE_KEY,
         );
@@ -43,16 +48,7 @@ final class SsoConfigurationProvider
         return $configuration;
     }
 
-    public function requireEnabled(): SsoConfiguration
-    {
-        $configuration = $this->get();
-        $configuration->assertUsable();
-
-        return $configuration;
-    }
-
-    public function clearCache(): void
-    {
+    public function clearCache(): void {
         $this->cache->deleteItem(
             self::CACHE_KEY,
         );
