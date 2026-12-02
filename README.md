@@ -165,7 +165,13 @@ Local backend login remains available:
 
 ---
 ### 📝 License
-MIT License — (c) Andreas Schreck / swoop.de
+**Swoop Attribution License 1.0** (from version 2.0.0) – see [LICENSE.md](LICENSE.md).
+
+Free to use, including commercially. Publicly accessible websites must show an attribution with a link to the [project page](https://swoop.de/contao/sso-bundle-single-sign-on), e.g. in the legal notice. Ready-made snippets are in [ATTRIBUTION.md](ATTRIBUTION.md). Development, test and internal systems are exempt.
+
+Versions prior to 2.0.0 remain licensed under MIT.
+
+Dependencies such as Contao (LGPL-3.0-or-later), Symfony (MIT) and firebase/php-jwt (BSD-3-Clause) are governed by their own licenses.
 
 ---
 ### 🧡 Credits

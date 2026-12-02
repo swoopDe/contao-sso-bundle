@@ -104,8 +104,14 @@ Sensible Daten werden standardmäßig maskiert.
 - Rollen-Mapping
 
 ---
-### 📝 License
-MIT License — (c) Andreas Schreck / swoop.de
+### 📝 Lizenz
+**Swoop Attribution License 1.0** (ab Version 2.0.0) – siehe [LICENSE.md](LICENSE.md).
+
+Die Nutzung ist kostenlos, auch gewerblich. Auf öffentlich erreichbaren Websites ist eine Namensnennung mit Link auf die [Projektseite](https://swoop.de/contao/sso-bundle-single-sign-on) Pflicht, z. B. im Impressum. Fertige Textbausteine stehen in [ATTRIBUTION.md](ATTRIBUTION.md). Entwicklungs-, Test- und interne Systeme sind ausgenommen.
+
+Versionen vor 2.0.0 bleiben unter der MIT-Lizenz.
+
+Abhängigkeiten wie Contao (LGPL-3.0-or-later), Symfony (MIT) und firebase/php-jwt (BSD-3-Clause) unterliegen ihren eigenen Lizenzen.
 
 ---
 ### 🧡 Credits

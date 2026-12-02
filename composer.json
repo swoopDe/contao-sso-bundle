@@ -2,7 +2,7 @@
   "name": "swoopde/contao-sso-bundle",
   "description": "Generic OpenID Connect single sign-on for the Contao 5.3 - 5.7 backend.",
   "type": "contao-bundle",
-  "license": "MIT",
+  "license": "proprietary",
   "keywords": [
     "contao",
     "sso",
@@ -55,7 +55,14 @@
     }
   },
   "extra": {
-    "contao-manager-plugin": "SwoopDe\\ContaoSsoBundle\\ContaoManager\\Plugin"
+    "contao-manager-plugin": "SwoopDe\\ContaoSsoBundle\\ContaoManager\\Plugin",
+    "swoop": {
+      "license": "Swoop Attribution License 1.0",
+      "license-file": "LICENSE.md",
+      "attribution-required": true,
+      "attribution-file": "ATTRIBUTION.md",
+      "attribution-url": "https://swoop.de/contao/sso-bundle-single-sign-on"
+    }
   },
   "scripts": {
     "test": "phpunit --colors=always",
